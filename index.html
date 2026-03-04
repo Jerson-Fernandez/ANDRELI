@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cotizador - Andreli</title>
+    
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cotizador">
+    <link rel="apple-touch-icon" href="https://scontent-mia3-1.xx.fbcdn.net/v/t39.30808-6/359800076_810371770820718_1170117649144260841_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=SN4VR2nUr0MQ7kNvwHM9J5I&_nc_oc=AdmTWrylsOA8wjMh3Om2qXjFD-X2cTPUkZC5FIe34TNHnhN7dguNSG9iZ0vYGAkMqoQ&_nc_zt=23&_nc_ht=scontent-mia3-1.xx&_nc_gid=7HSxo_Gw05iToWPQ_R2uhQ&_nc_ss=8&oh=00_Afxat93zigVl2SvbRdN1n5TZPRp4AVcgmrNDGDhZp_0TLQ&oe=69AE1680">
+
+    <style>
+        /* CSS: Diseño corporativo y profesional */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .calculadora-card {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 420px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .logo-cooperativa {
+            max-width: 100px;
+            height: auto;
+            border-radius: 50%; 
+            margin-bottom: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .header h1 {
+            color: #1a823a;
+            margin: 0;
+            font-size: 24px;
+        }
+        .header p {
+            color: #6c757d;
+            margin: 5px 0 0 0;
+            font-size: 14px;
+        }
+        .grupo-input {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        input[type="number"], input[type="tel"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #1a823a; 
+            box-shadow: 0 0 5px rgba(26, 130, 58, 0.3);
+        }
+        .slider-container {
+            margin-top: 10px;
+            margin-bottom: 25px;
+        }
+        input[type="range"] {
+            width: 100%;
+            accent-color: #1a823a;
+            cursor: pointer;
+        }
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+        /* Nuevos estilos para la caja de resultados tipo Ticket */
+        .resultado {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e9f7ef;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px dashed #1a823a;
+        }
+        .monto-destacado {
+            font-size: 32px;
+            color: #1a823a;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        .detalle-ticket {
+            text-align: left;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #c3e6cb;
+            font-size: 14px;
+            color: #444;
+        }
+        .detalle-ticket p {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+        .detalle-ticket strong {
+            color: #111;
+        }
+        /* Estilos para la sección de WhatsApp */
+        .seccion-whatsapp {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        .btn-whatsapp {
+            width: 100%;
+            padding: 12px;
+            background-color: #25D366; /* Color oficial de WhatsApp */
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: background-color 0.3s;
+        }
+        .btn-whatsapp:hover {
+            background-color: #1da851;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculadora-card">
+        <div class="header">
+            <img src="https://scontent-mia3-1.xx.fbcdn.net/v/t39.30808-6/359800076_810371770820718_1170117649144260841_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=SN4VR2nUr0MQ7kNvwHM9J5I&_nc_oc=AdmTWrylsOA8wjMh3Om2qXjFD-X2cTPUkZC5FIe34TNHnhN7dguNSG9iZ0vYGAkMqoQ&_nc_zt=23&_nc_ht=scontent-mia3-1.xx&_nc_gid=7HSxo_Gw05iToWPQ_R2uhQ&_nc_ss=8&oh=00_Afxat93zigVl2SvbRdN1n5TZPRp4AVcgmrNDGDhZp_0TLQ&oe=69AE1680" alt="Logo Cooperativa Andreli" class="logo-cooperativa">
+            <h1>Cooperativa Andreli</h1>
+            <p>Cotizador de Créditos</p>
+        </div>
+
+        <div class="slider-container">
+            <label>Frecuencia de Pago</label>
+            <input type="range" id="frecuenciaSlider" min="1" max="4" step="1" value="1" oninput="actualizarReglasAutomaticas()">
+            <div class="slider-labels">
+                <span>Diario</span>
+                <span>Semanal</span>
+                <span>Quincenal</span>
+                <span>Mensual</span>
+            </div>
+        </div>
+
+        <div class="grupo-input">
+            <label for="monto">Monto del Préstamo (S/)</label>
+            <input type="number" id="monto" placeholder="Ej. 1000" oninput="actualizarReglasAutomaticas()">
+        </div>
+
+        <div class="grupo-input">
+            <label for="pagos">Número de Pagos</label>
+            <input type="number" id="pagos" placeholder="Ej. 20" oninput="actualizarReglasAutomaticas()">
+        </div>
+
+        <div class="grupo-input">
+            <label for="tasa">Tasa de Interés (%) <span style="font-weight:normal; color:#888;" id="tipoTasa"></span></label>
+            <input type="number" id="tasa" placeholder="Ej. 8.0" oninput="calcularCredito()">
+        </div>
+
+        <div class="resultado" id="cajaResultado">
+            <p style="margin: 0; color: #555; text-transform: uppercase; font-size: 12px; font-weight: bold;">Pago <span id="resFrecuencia">Diario</span></p>
+            <div class="monto-destacado" id="resCuota">S/ 0.00</div>
+            
+            <div class="detalle-ticket">
+                <p>Monto del préstamo: <strong id="resMontoBase">S/ 0.00</strong></p>
+                <p>Total interés: <strong id="resInteres">S/ 0.00</strong></p>
+                <p style="font-size: 16px; color: #1a823a; border-top: 1px solid #1a823a; padding-top: 8px; margin-top: 8px;">
+                    Total a pagar: <strong id="resTotal">S/ 0.00</strong>
+                </p>
+            </div>
+        </div>
+
+        <div class="seccion-whatsapp">
+            <div class="grupo-input">
+                <label for="celular">Enviar propuesta al cliente</label>
+                <input type="tel" id="celular" placeholder="Número de celular (Ej. 987654321)">
+            </div>
+            <button class="btn-whatsapp" onclick="enviarWhatsApp()">
+                💬 Compartir por WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const valoresFrecuencia = { "1": "Diario", "2": "Semanal", "3": "Quincenal", "4": "Mensual" };
+
+        function actualizarReglasAutomaticas() {
+            var sliderNum = document.getElementById('frecuenciaSlider').value;
+            var frecuencia = valoresFrecuencia[sliderNum];
+            var monto = parseFloat(document.getElementById('monto').value) || 0;
+            var pagos = parseInt(document.getElementById('pagos').value) || 0;
+            var tasaInput = document.getElementById('tasa');
+            var labelTipoTasa = document.getElementById('tipoTasa');
+
+            labelTipoTasa.innerText = frecuencia === "Diario" ? "(Tasa Total)" : "(Tasa Mensual)";
+
+            if (monto > 0 && monto < 1000) {
+                tasaInput.value = 10.0;
+            } else {
+                if (frecuencia === "Diario") {
+                    if (pagos === 20) tasaInput.value = 5.5;
+                    else if (pagos === 25) tasaInput.value = 6.5;
+                    else if (pagos === 30) tasaInput.value = 8.0;
+                } else if (frecuencia === "Semanal") {
+                    tasaInput.value = 8.0;
+                }
+            }
+            calcularCredito();
+        }
+
+        function calcularCredito() {
+            var sliderNum = document.getElementById('frecuenciaSlider').value;
+            var frecuencia = valoresFrecuencia[sliderNum];
+            var monto = parseFloat(document.getElementById('monto').value) || 0;
+            var tasa = parseFloat(document.getElementById('tasa').value) || 0;
+            var pagos = parseInt(document.getElementById('pagos').value) || 0;
+
+            var cuotaFinal = 0;
+            var totalAPagar = 0;
+            var totalInteresReal = 0;
+
+            if (pagos > 0 && monto > 0) {
+                var interesTeorico = 0;
+
+                if (frecuencia === "Diario") {
+                    interesTeorico = monto * (tasa / 100);
+                } else {
+                    var mesesCalculados = 0;
+                    if (frecuencia === "Semanal") mesesCalculados = (pagos * 7) / 30;
+                    else if (frecuencia === "Quincenal") mesesCalculados = (pagos * 15) / 30;
+                    else if (frecuencia === "Mensual") mesesCalculados = pagos;
+                    interesTeorico = monto * (tasa / 100) * mesesCalculados;
+                }
+
+                var totalTeorico = monto + interesTeorico;
+                var cuotaExacta = totalTeorico / pagos;
+
+                cuotaFinal = Math.ceil(cuotaExacta * 10) / 10;
+                totalAPagar = cuotaFinal * pagos;
+                
+                // Calculamos el interés real basado en el total ya redondeado
+                totalInteresReal = totalAPagar - monto;
+            }
+
+            // Actualizamos la pantalla con el nuevo formato
+            document.getElementById('resFrecuencia').innerText = frecuencia;
+            document.getElementById('resCuota').innerText = "S/ " + cuotaFinal.toFixed(2);
+            document.getElementById('resMontoBase').innerText = "S/ " + monto.toFixed(2);
+            document.getElementById('resInteres').innerText = "S/ " + totalInteresReal.toFixed(2);
+            document.getElementById('resTotal').innerText = "S/ " + totalAPagar.toFixed(2);
+        }
+
+        // NUEVA FUNCIÓN: Arma el mensaje y abre WhatsApp
+        function enviarWhatsApp() {
+            var celular = document.getElementById('celular').value.trim();
+            
+            // Verificamos que haya ingresado un número
+            if (celular === "") {
+                alert("Por favor, ingresa el número de celular del cliente.");
+                return;
+            }
+
+            // Si el número tiene 9 dígitos (formato Perú), le agregamos el +51 automáticamente
+            if (celular.length === 9) {
+                celular = "51" + celular;
+            }
+
+            // Recolectamos los datos de la pantalla
+            var frecuencia = document.getElementById('resFrecuencia').innerText;
+            var cuota = document.getElementById('resCuota').innerText;
+            var montoBase = document.getElementById('resMontoBase').innerText;
+            var totalPagar = document.getElementById('resTotal').innerText;
+            var pagos = document.getElementById('pagos').value;
+
+            // Verificamos que se haya calculado algo
+            if (pagos === "" || pagos === "0") {
+                alert("Primero debes calcular una cuota antes de enviarla.");
+                return;
+            }
+
+            // Armamos el mensaje profesional
+            var mensaje = "🏦 *PROPUESTA DE CRÉDITO - COOPERATIVA ANDRELI* 🏦\n\n";
+            mensaje += "¡Hola! Te compartimos el detalle de tu cotización:\n\n";
+            mensaje += "💰 *Monto del préstamo:* " + montoBase + "\n";
+            mensaje += "🗓️ *Frecuencia de pago:* " + frecuencia + "\n";
+            mensaje += "🔢 *Número de pagos:* " + pagos + "\n";
+            mensaje += "💵 *Cuota " + frecuencia.toLowerCase() + ":* *" + cuota + "*\n";
+            mensaje += "📊 *Total a pagar:* " + totalPagar + "\n\n";
+            mensaje += "⚠️ *IMPORTANTE:* Recuerda que nuestros cobros se realizan de Lunes a Viernes. *(No cobramos sábados ni domingos)*.\n\n";
+            mensaje += "¡Estamos para apoyarte con el crecimiento de tu negocio! 🌱";
+
+            // Convertimos el mensaje para que funcione en un enlace web
+            var mensajeCodificado = encodeURIComponent(mensaje);
+            
+            // Creamos el enlace de WhatsApp y lo abrimos en una nueva pestaña
+            var urlWhatsApp = "https://wa.me/" + celular + "?text=" + mensajeCodificado;
+            window.open(urlWhatsApp, '_blank');
+        }
+
+        actualizarReglasAutomaticas();
+    </script>
+
+</body>
+</html>

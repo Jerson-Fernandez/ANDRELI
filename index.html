@@ -3,13 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Cotizador - Andreli</title>
-    
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Cotizador">
     <link rel="apple-touch-icon" href="https://scontent-mia3-1.xx.fbcdn.net/v/t39.30808-6/359800076_810371770820718_1170117649144260841_n.jpg?_nc_cat=111&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=SN4VR2nUr0MQ7kNvwHM9J5I&_nc_oc=AdmTWrylsOA8wjMh3Om2qXjFD-X2cTPUkZC5FIe34TNHnhN7dguNSG9iZ0vYGAkMqoQ&_nc_zt=23&_nc_ht=scontent-mia3-1.xx&_nc_gid=7HSxo_Gw05iToWPQ_R2uhQ&_nc_ss=8&oh=00_Afxat93zigVl2SvbRdN1n5TZPRp4AVcgmrNDGDhZp_0TLQ&oe=69AE1680">
-
+    <title>Cotizador - Andreli</title>
+    
     <style>
         /* CSS: Diseño corporativo y profesional */
         body {
@@ -57,14 +56,14 @@
         }
         label {
             display: block;
-            margin-bottom: 5px;
+            margin-bottom: 8px;
             color: #333;
             font-weight: bold;
             font-size: 14px;
         }
         input[type="number"], input[type="tel"] {
             width: 100%;
-            padding: 10px;
+            padding: 12px; /* Un poco más de espacio interno para dedos grandes */
             border: 1px solid #ccc;
             border-radius: 6px;
             box-sizing: border-box;
@@ -76,24 +75,56 @@
             border-color: #1a823a; 
             box-shadow: 0 0 5px rgba(26, 130, 58, 0.3);
         }
+        
+        /* =======================================================
+           NUEVO CÓDIGO CSS PARA EL SLIDER (LA BOLITA) MÁS GRANDE 
+           ======================================================= */
         .slider-container {
-            margin-top: 10px;
-            margin-bottom: 25px;
+            margin-top: 15px;
+            margin-bottom: 30px;
         }
+        
         input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none; /* Agregamos esta línea para evitar el error */
             width: 100%;
-            accent-color: #1a823a;
-            cursor: pointer;
+            background: transparent; 
+            margin: 15px 0;
         }
+        
+        input[type="range"]:focus {
+            outline: none;
+        }
+        /* Estilo para la línea base */
+        input[type="range"]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 10px; /* Línea más gruesa */
+            cursor: pointer;
+            background: #c3e6cb; /* Verde clarito corporativo */
+            border-radius: 5px;
+        }
+        /* Estilo para la "bolita" */
+        input[type="range"]::-webkit-slider-thumb {
+            height: 32px; /* Bolita mucho más alta */
+            width: 32px; /* Bolita mucho más ancha */
+            border-radius: 50%;
+            background: #1a823a; /* Verde oscuro corporativo */
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -11px; /* Para centrar la bolita en la línea */
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4); /* Sombra 3D para que parezca un botón real */
+            border: 2px solid white; /* Un borde blanco para resaltar */
+        }
+        /* ======================================================= */
+
         .slider-labels {
             display: flex;
             justify-content: space-between;
-            margin-top: 5px;
-            font-size: 12px;
+            margin-top: 10px;
+            font-size: 13px;
             color: #666;
             font-weight: bold;
         }
-        /* Nuevos estilos para la caja de resultados tipo Ticket */
         .resultado {
             margin-top: 25px;
             padding: 20px;
@@ -124,7 +155,6 @@
         .detalle-ticket strong {
             color: #111;
         }
-        /* Estilos para la sección de WhatsApp */
         .seccion-whatsapp {
             margin-top: 20px;
             padding-top: 20px;
@@ -133,7 +163,7 @@
         .btn-whatsapp {
             width: 100%;
             padding: 12px;
-            background-color: #25D366; /* Color oficial de WhatsApp */
+            background-color: #25D366; 
             color: white;
             border: none;
             border-radius: 6px;
@@ -268,11 +298,9 @@
                 cuotaFinal = Math.ceil(cuotaExacta * 10) / 10;
                 totalAPagar = cuotaFinal * pagos;
                 
-                // Calculamos el interés real basado en el total ya redondeado
                 totalInteresReal = totalAPagar - monto;
             }
 
-            // Actualizamos la pantalla con el nuevo formato
             document.getElementById('resFrecuencia').innerText = frecuencia;
             document.getElementById('resCuota').innerText = "S/ " + cuotaFinal.toFixed(2);
             document.getElementById('resMontoBase').innerText = "S/ " + monto.toFixed(2);
@@ -280,49 +308,40 @@
             document.getElementById('resTotal').innerText = "S/ " + totalAPagar.toFixed(2);
         }
 
-        // NUEVA FUNCIÓN: Arma el mensaje y abre WhatsApp
         function enviarWhatsApp() {
             var celular = document.getElementById('celular').value.trim();
             
-            // Verificamos que haya ingresado un número
             if (celular === "") {
                 alert("Por favor, ingresa el número de celular del cliente.");
                 return;
             }
 
-            // Si el número tiene 9 dígitos (formato Perú), le agregamos el +51 automáticamente
             if (celular.length === 9) {
                 celular = "51" + celular;
             }
 
-            // Recolectamos los datos de la pantalla
             var frecuencia = document.getElementById('resFrecuencia').innerText;
             var cuota = document.getElementById('resCuota').innerText;
             var montoBase = document.getElementById('resMontoBase').innerText;
             var totalPagar = document.getElementById('resTotal').innerText;
             var pagos = document.getElementById('pagos').value;
 
-            // Verificamos que se haya calculado algo
             if (pagos === "" || pagos === "0") {
                 alert("Primero debes calcular una cuota antes de enviarla.");
                 return;
             }
 
-            // Armamos el mensaje profesional
             var mensaje = "🏦 *PROPUESTA DE CRÉDITO - COOPERATIVA ANDRELI* 🏦\n\n";
             mensaje += "¡Hola! Te compartimos el detalle de tu cotización:\n\n";
             mensaje += "💰 *Monto del préstamo:* " + montoBase + "\n";
             mensaje += "🗓️ *Frecuencia de pago:* " + frecuencia + "\n";
             mensaje += "🔢 *Número de pagos:* " + pagos + "\n";
-            mensaje += "💵 *Cuota " + frecuencia.toLowerCase() + ":* *" + cuota + "*\n";
-            mensaje += "📊 *Total a pagar:* " + totalPagar + "\n\n";
+            mensaje += "💵 *Cuota " + frecuencia.toLowerCase() + ":* *" + cuota + "\n\n";
             mensaje += "⚠️ *IMPORTANTE:* Recuerda que nuestros cobros se realizan de Lunes a Viernes. *(No cobramos sábados ni domingos)*.\n\n";
-            mensaje += "¡Estamos para apoyarte con el crecimiento de tu negocio! 🌱";
+            mensaje += "¡Estamos para apoyarte con tu crecimiento! 🌱";
 
-            // Convertimos el mensaje para que funcione en un enlace web
             var mensajeCodificado = encodeURIComponent(mensaje);
             
-            // Creamos el enlace de WhatsApp y lo abrimos en una nueva pestaña
             var urlWhatsApp = "https://wa.me/" + celular + "?text=" + mensajeCodificado;
             window.open(urlWhatsApp, '_blank');
         }

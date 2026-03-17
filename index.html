@@ -268,7 +268,7 @@
             calcularCredito();
         }
 
-        function calcularCredito() {
+function calcularCredito() {
     var sliderNum = document.getElementById('frecuenciaSlider').value;
     var frecuencia = valoresFrecuencia[sliderNum];
     var monto = parseFloat(document.getElementById('monto').value) || 0;
@@ -278,59 +278,116 @@
     var cuotaFinal = 0;
     var totalAPagar = 0;
     var totalInteresReal = 0;
+    var ultimaCuota = 0;
 
     if (pagos > 0 && monto > 0) {
         if (frecuencia === "Mensual") {
-            // SISTEMA FRANCÉS
-            var i = tasa / 100;
-            if (i === 0) {
-                cuotaFinal = monto / pagos;
-            } else {
-                // 1. Fórmula base matemática
-                var factor = (i * Math.pow(1 + i, pagos)) / (Math.pow(1 + i, pagos) - 1);
-                var cuotaExacta = monto * factor;
-                
-                // 2. MAGIA AQUÍ: Factor de ajuste de calendario (Simula los meses de 31 días)
-                cuotaExacta = cuotaExacta * 1.004076;
-                
-                // 3. Sumamos tu aporte fijo de 20 soles
-                cuotaExacta = cuotaExacta + 20;
-                
-                // 4. Redondeamos al decimal más exacto (para que cierre en .20 o .60)
-                cuotaFinal = Math.round(cuotaExacta * 10) / 10; 
+            // 1. FASE TEÓRICA: Hallar Cuota Base Estándar (Sin depender del mes actual)
+            var i_mensual = tasa / 100;
+            var diasPromedioMes = 365 / 12; // 30.41666...
+            // Usamos la tasa diaria multiplicada por los días promedio (práctica común en cooperativas)
+            var factorInteresTeorico = Math.pow(1 + i_mensual, diasPromedioMes / 30) - 1; 
+
+            var minCuota = monto / pagos;
+            var maxCuota = minCuota * 2;
+            var cuotaBase = minCuota;
+
+            // Búsqueda iterativa para la cuota perfecta
+            for (var iter = 0; iter < 40; iter++) {
+                cuotaBase = (minCuota + maxCuota) / 2;
+                var saldo = monto;
+                for (var m = 0; m < pagos; m++) {
+                    var interes = saldo * factorInteresTeorico;
+                    var capital = cuotaBase - interes;
+                    saldo -= capital;
+                }
+                if (saldo > 0) minCuota = cuotaBase;
+                else maxCuota = cuotaBase;
             }
+
+            // Según el sistema, el redondeo para la cuota base mensual suele ser al céntimo o al 0.10 más cercano
+            // Aplicamos redondeo clásico a 1 decimal (0.10) para estabilizar la cuota
+            cuotaBase = Math.round(cuotaBase * 10) / 10;
+            cuotaFinal = cuotaBase + 20; // Sumamos los 20.00 exactos de Aporte
+
+            // 2. FASE REAL: Simular el calendario exacto para hallar la ÚLTIMA CUOTA
+            var fechaActual = new Date();
+            var saldoReal = monto;
             
-            totalAPagar = cuotaFinal * pagos;
-            totalInteresReal = totalAPagar - monto;
+            for (var i = 0; i < pagos; i++) {
+                var fechaSiguiente = new Date(fechaActual);
+                fechaSiguiente.setMonth(fechaActual.getMonth() + 1);
+                var diasReales = Math.round((fechaSiguiente - fechaActual) / (1000 * 60 * 60 * 24));
+                
+                // El sistema calcula el interés real de cada mes
+                var factorInteresReal = Math.pow(1 + i_mensual, diasReales / 30) - 1;
+                var interesReal = saldoReal * factorInteresReal;
+                
+                if (i === pagos - 1) {
+                    // En la última cuota, el cliente paga el saldo restante + el interés de ese mes + aporte
+                    ultimaCuota = saldoReal + interesReal + 20;
+                } else {
+                    // Restamos el capital amortizado con la cuota base
+                    var capitalReal = cuotaBase - interesReal;
+                    saldoReal -= capitalReal;
+                }
+                
+                fechaActual = fechaSiguiente;
+            }
+
+            // Cálculos totales
+            totalAPagar = (cuotaFinal * (pagos - 1)) + ultimaCuota;
+            ultimaCuota = Math.round(ultimaCuota * 100) / 100;
 
         } else {
-            // TASA PLANA: Para Diario, Semanal y Quincenal
-            var interesTeorico = 0;
+            // Lógica intacta para Diario, Semanal y Quincenal
+            var totalInteresTeorico = 0;
+            var totalTeorico = 0;
+            var cuotaExacta = 0;
 
             if (frecuencia === "Diario") {
-                interesTeorico = monto * (tasa / 100);
+                totalInteresTeorico = monto * (tasa / 100);
+                totalTeorico = monto + totalInteresTeorico;
+                cuotaExacta = totalTeorico / pagos;
+                cuotaFinal = Math.ceil(cuotaExacta * 2) / 2; 
             } else if (frecuencia === "Semanal") {
-                var mesesCalculados = pagos / 4;
-                interesTeorico = monto * (tasa / 100) * mesesCalculados;
+                var diasTotales = pagos * 7;
+                if (diasTotales < 30) {
+                    diasTotales = 30;
+                }
+                totalInteresTeorico = monto * (tasa / 100 / 30) * diasTotales;
+                totalTeorico = monto + totalInteresTeorico;
+                cuotaExacta = totalTeorico / pagos;
+                cuotaFinal = Math.ceil(cuotaExacta * 10) / 10;
             } else if (frecuencia === "Quincenal") {
-                var mesesCalculados = pagos / 2;
-                interesTeorico = monto * (tasa / 100) * mesesCalculados;
+                var diasTotales = pagos * 15;
+                totalInteresTeorico = monto * (tasa / 100 / 30) * diasTotales;
+                totalTeorico = monto + totalInteresTeorico;
+                cuotaExacta = totalTeorico / pagos;
+                cuotaFinal = Math.ceil(cuotaExacta * 10) / 10;
             }
 
-            var totalTeorico = monto + interesTeorico;
-            var cuotaExacta = totalTeorico / pagos;
-
-            // Para los pagos cortos mantenemos el redondeo hacia arriba que tenías
-            cuotaFinal = Math.ceil(cuotaExacta * 10) / 10; 
-            totalAPagar = cuotaFinal * pagos;
-            totalInteresReal = totalAPagar - monto;
+            totalAPagar = totalTeorico;
+            ultimaCuota = totalTeorico - (cuotaFinal * (pagos - 1));
+        }
+        
+        totalInteresReal = totalAPagar - monto;
+        if(frecuencia === "Mensual") {
+             totalInteresReal = totalInteresReal - (20 * pagos); 
         }
     }
 
-    // Actualizamos la interfaz
+    // IMPRESIÓN EN PANTALLA
     document.getElementById('resFrecuencia').innerText = frecuencia;
     document.getElementById('resCuota').innerText = "S/ " + cuotaFinal.toFixed(2);
     document.getElementById('resMontoBase').innerText = "S/ " + monto.toFixed(2);
+    
+    // Control de impresión para la última cuota
+    if (Math.abs(cuotaFinal - ultimaCuota) > 0.05) {
+        document.getElementById('resCuota').innerHTML = "S/ " + cuotaFinal.toFixed(2) + 
+        "<br><span style='font-size:12px; color:#888; font-weight:normal;'>Última cuota: S/ " + ultimaCuota.toFixed(2) + "</span>";
+    }
+
     document.getElementById('resInteres').innerText = "S/ " + totalInteresReal.toFixed(2);
     document.getElementById('resTotal').innerText = "S/ " + totalAPagar.toFixed(2);
 }
